@@ -204,9 +204,16 @@ textarea {
 
 .form-actions {
   display: flex;
+  align-items: flex-start;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 17px;
+}
+
+.ai-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .muted {
@@ -357,18 +364,6 @@ textarea {
   color: #725d31;
   background: #fbf6e8;
   font-size: 11px;
-}
-
-.notice-error {
-  border-color: #f0d2cf;
-  color: #8c4140;
-  background: #fff1ef;
-}
-
-.notice-success {
-  border-color: #d3e6d3;
-  color: #3c6747;
-  background: #eff7ee;
 }
 
 footer {
