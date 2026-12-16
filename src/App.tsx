@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { employees, manager, scoreCategories, type Employee, type Review, type Scores } from "./data";
 import { hasSupabaseConfig, supabase } from "./lib/supabase";
 
@@ -145,6 +146,10 @@ export default function App() {
       setError("Connect Supabase and deploy the AI function. See README.md.");
       return;
     }
+    if (!comment.trim()) {
+      setError("Add a manager comment to get coaching based on this check-in.");
+      return;
+    }
     setLoading(true);
     setError("");
     const { data, error: aiError } = await supabase.functions.invoke("coach-review", {
@@ -152,7 +157,25 @@ export default function App() {
     });
     setLoading(false);
     if (aiError) {
-      setError(`AI coaching is unavailable: ${aiError.message}`);
+      let detail = aiError.message;
+      if (aiError instanceof FunctionsHttpError) {
+        try {
+          const responseBody: unknown = await aiError.context.json();
+          if (
+            typeof responseBody === "object" &&
+            responseBody !== null &&
+            "error" in responseBody &&
+            typeof responseBody.error === "string"
+          ) {
+            detail = responseBody.error;
+          } else {
+            detail = `The function returned HTTP ${aiError.context.status}.`;
+          }
+        } catch {
+          detail = `The function returned HTTP ${aiError.context.status}.`;
+        }
+      }
+      setError(`AI coaching is unavailable: ${detail}`);
       return;
     }
     if (!data || !data.strength || !data.focus || !data.nextStep) {
